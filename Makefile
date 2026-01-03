@@ -1,9 +1,12 @@
 run:
 	swift run Compiler-Swift $(ARGS)
+build:
+	rm -rf ./9ss
+	swift build -c release
+	cp /Users/kyosuke/Compiler-Swift/.build/release/Compiler-Swift ./9ss
 
 test:
-	swift test
+	make build
+	./test.sh
 
-gen:
-	@swift run Compiler-Swift $(ARGS) > tmp.s
-	@echo "wrote tmp.s"
+.PHONY: test build
