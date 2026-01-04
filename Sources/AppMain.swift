@@ -12,10 +12,7 @@ struct AppMain{
         }
         let args = CommandLine.arguments[1]
         let text = Array(args)
-//        var parseResult:ParseResult
-        // 初回読み出し
-//        parseResult = strtol(start:0,text:text)
-        print("text : \(text)")
+        // Create Token Linked List
         var token:Token = tokenize(text: text)
         print(".globl _main")
         print("_main:")
@@ -34,25 +31,6 @@ struct AppMain{
         }
         print("     ret\n")
         return
-//        print("     mov x0, #\(parseResult.value)")
-//        
-//        while parseResult.index<text.count{
-//            if(text[parseResult.index]=="+"){
-//                // index+1してstrtol
-//                parseResult = strtol(start: parseResult.index+1, text: text)
-//                
-//                print("     add x0, x0, #\(parseResult.value)")
-//                continue
-//            }
-//            if(text[parseResult.index]=="-"){
-//                // index+1してstrtol
-//                parseResult = strtol(start: parseResult.index+1, text: text)
-//                print("     sub x0, x0, #\(parseResult.value)")
-//                continue
-//            }
-//            print("Error: 予期しない文字です : \(text[parseResult.index])\n")
-//            exit(1)
-//        }
     }
     
     static func consume(token:inout Token,op:Character)->Bool{
@@ -134,8 +112,8 @@ struct AppMain{
         var i:Int = 0
         while(i<text.count){
             let c = text[i]
-//            print("c : \(c)")
-//            print("c.isNumber : \(c.isNumber)")
+            //            print("c : \(c)")
+            //            print("c.isNumber : \(c.isNumber)")
             // 引数として空白が渡されることはないと思うが、一旦スペースは除外する
             if(c.isWhitespace){
                 i+=1
@@ -151,7 +129,7 @@ struct AppMain{
                 cur = newToken(tokenKind: TokenKind.TK_NUM, beforeToken: cur, symbol: c)
                 // 数値に変換する
                 let parseResult = strtol(start: i, text: text)
-//                print("parseResult.value : \(parseResult.value)")
+                //                print("parseResult.value : \(parseResult.value)")
                 // 値を代入する
                 cur.val = parseResult.value
                 // iを数値分動かす

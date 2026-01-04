@@ -16,8 +16,10 @@ assert(){
     fi
 }
 
-assert 0 0
-assert 42 42
-assert 21 '5+20-4'
+assert 0 0                  #0
+assert 42 42                #42
+assert 21 '5+20-4'          #21
+assert 23 '5 + 22 - 4'      #23
+assert 41 " 12 + 34 - 5 "   #41
 
 printf "\033[32mAll OK\033[0m\n"
