@@ -1,0 +1,11 @@
+included:
+  - Sources
+
+excluded:
+  - .build
+  - Packages
+  - Makefile
+  - test*
+  - tmp*
+
+disabled_rules:

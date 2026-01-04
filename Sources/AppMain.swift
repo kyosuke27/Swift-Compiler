@@ -4,36 +4,36 @@
 import Foundation
 
 @main
-struct AppMain{
-    static func main(){
+struct AppMain {
+    static func main() {
         //        var token:Token = Token()
-        if(CommandLine.arguments.count<2){
+        if CommandLine.arguments.count<2 {
             return
         }
         let args = CommandLine.arguments[1]
         let text = Array(args)
         // Create Token Linked List
-        var token:Token = tokenize(text: text)
+        var token: Token = tokenize(text: text)
         print(".globl _main")
         print("_main:")
-        print("     mov x0, #\(expectNumber(token: &token,text: text))")
-        while !at_eof(token: token){
+        print("     mov x0, #\(expectNumber(token: &token, text: text))")
+        while !at_eof(token: token) {
             // +か判定
-            if(consume(token:&token,op: "+")){
+            if consume(token: &token, op: "+") {
                 // +の場合の処理
-                print("     add x0, x0, #\(expectNumber(token: &token,text: text))")
+                print("     add x0, x0, #\(expectNumber(token: &token, text: text))")
                 continue
             }
             // -か判定
-            expect(token: &token, op: "-",text:text)
-            print("     sub x0, x0, #\(expectNumber(token: &token,text: text))")
-            
+            expect(token: &token, op: "-", text: text)
+            print("     sub x0, x0, #\(expectNumber(token: &token, text: text))")
+
         }
         print("     ret\n")
         return
     }
-    
-    static func consume(token:inout Token,op:Character)->Bool{
+
+    static func consume(token: inout Token, op: Character) -> Bool {
         // トークンの種類が記号以外または、現在のtokenのsymbolの値と
         // 指定された記号が一致していない場合、falseを返却
         // あっている場合には引数のopだとみなしtrueを返す
@@ -43,17 +43,16 @@ struct AppMain{
         token = token.next!
         return true
     }
-    
-    static func expect(token:inout Token,op:Character,text:[Character]){
+
+    static func expect(token: inout Token, op: Character, text: [Character]) {
         if token.TokenKind != TokenKind.TK_RESERVED || token.symbol! != op {
             // 不正な記号として処理終了
             errorPrint(message: text, token: token, errorMsg: "不正な入力です")
         }
         token = token.next!
     }
-    
-    
-    static func printTokens(_ head:Token?){
+
+    static func printTokens(_ head: Token?) {
         print("print tokens")
         var cur = head
         while let t = cur {
@@ -61,69 +60,69 @@ struct AppMain{
             cur = t.next
         }
     }
-    
+
     // トークンの末尾かどうか判定する
-    static func at_eof(token:Token)->Bool{
+    static func at_eof(token: Token) -> Bool {
         return token.TokenKind == TokenKind.TK_EOF
     }
-    
+
     // 数値を取得する関数
-    static func strtol(start:Int,text:[Character])->ParseResult{
+    static func strtol(start: Int, text: [Character]) -> ParseResult {
         var i = start
         //  1  -> +
         // -1  -> -
         var sign = 1
         var value = 0
-        
-        if(text[i]=="-"){
+
+        if text[i]=="-" {
             // -〇〇という数字
             // -19
             sign = -1
             i+=1
-        }else if(text[i]=="+"){
+        } else if text[i]=="+" {
             i+=1
         }
         // 数字の場合
         // 記号は一度しか出ないので(21 or +21 or -21など)
-        while i<text.count,let digit = text[i].wholeNumberValue{
+        while i<text.count, let digit = text[i].wholeNumberValue {
             // 奇数倍して端数を足す
             value = value * 10 + digit
             i+=1
         }
-        return ParseResult(value:sign*value,index:i)
+        return ParseResult(value: sign*value, index: i)
     }
-    //func tokenize()->Token{
+    // func tokenize()->Token{
     //
-    //}
+    // }
     //
     // 次のトークンが期待している記号の時には、トークンを一つ読み進めて真を返す
-    static func consume(op:Character)->Bool{
+    static func consume(op: Character) -> Bool {
         return true
     }
-    
+
     // トークンようのLinkedListを作成する
-    static func tokenize(text:[Character])->Token{
+    static func tokenize(text: [Character]) -> Token {
         // 先頭トークン
-        let head:Token = Token()
+        let head: Token = Token()
         // LinkedListの先頭ポインタ
         // 先頭の参照を渡す
         var cur = head
-        var i:Int = 0
-        while(i<text.count){
+        var i: Int = 0
+        while i<text.count {
             let c = text[i]
             // 引数として空白が渡されることはないと思うが、一旦スペースは除外する
-            if(c.isWhitespace){
+            if c.isWhitespace {
                 i+=1
                 continue
             }
             // 記号の時は記号トークンを作成する
-            if(c == "+" || c == "-"){
-                cur = newToken(tokenKind: TokenKind.TK_RESERVED,tokenPos: i, beforeToken: cur, symbol: c)
+            if c == "+" || c == "-" {
+                cur = newToken(tokenKind: TokenKind.TK_RESERVED, tokenPos: i, beforeToken: cur, symbol: c)
                 i+=1
                 continue
             }
-            if(c.isNumber){
-                cur = newToken(tokenKind: TokenKind.TK_NUM,tokenPos: i, beforeToken: cur, symbol: c)
+            if c.isNumber {
+                cur = newToken(tokenKind: TokenKind.TK_NUM, tokenPos: i, beforeToken: cur, symbol: c)
                 // 数値に変換する
                 let parseResult = strtol(start: i, text: text)
                 //                print("parseResult.value : \(parseResult.value)")
@@ -133,22 +132,21 @@ struct AppMain{
                 i = parseResult.index
                 continue
             }
-            
+
             print("tokenizer error")
             exit(1)
         }
         // 終了
-        _ = newToken(tokenKind: TokenKind.TK_EOF,tokenPos: -1, beforeToken: cur, symbol: "\0")
-        
+        _ = newToken(tokenKind: TokenKind.TK_EOF, tokenPos: -1, beforeToken: cur, symbol: "\0")
+
         return head.next!
-        
-        
+
     }
     // 新しいトークンを作成する
     // tokenKind:TokenKind : トークンの種類
     // token:Token: LinkedListの先頭トークンのポインタ
     // symbol:Character: 記号
-    static func newToken(tokenKind:TokenKind,tokenPos:Int,beforeToken:Token,symbol:Character)->Token{
+    static func newToken(tokenKind: TokenKind, tokenPos: Int, beforeToken: Token, symbol: Character) -> Token {
         let token = Token()
         token.TokenKind = tokenKind
         token.symbol = symbol
@@ -157,42 +155,40 @@ struct AppMain{
         beforeToken.next = token
         return token
     }
-    
+
     // 数値を取りだして、トークンを進める
     // token:Token LinkedListの先頭ポインタ
-    static func expectNumber(token:inout Token,text:[Character])->Int{
-        if(token.TokenKind != TokenKind.TK_NUM){
-            errorPrint(message: text,token: token,errorMsg: "数字ではありません")
+    static func expectNumber(token: inout Token, text: [Character]) -> Int {
+        if token.TokenKind != TokenKind.TK_NUM {
+            errorPrint(message: text, token: token, errorMsg: "数字ではありません")
             exit(1)
         }
         // 数字を取り出す
-        let val:Int = token.val!
+        let val: Int = token.val!
         // 次のトークンを設定
         token = token.next!
         return val
     }
-    
-    static func errorPrint(message:[Character],token:Token,errorMsg:String){
+
+    static func errorPrint(message: [Character], token: Token, errorMsg: String) {
         fputs("\(String(message))\n", stderr)
-        let spaceMessage = String(repeating: " ", count:  max(0, min(token.tokenPos, message.count)))
+        let spaceMessage = String(repeating: " ", count: max(0, min(token.tokenPos, message.count)))
         fputs(spaceMessage, stderr)
         fputs("^", stderr)
         fputs(errorMsg, stderr)
         fputs("\n", stderr)
         exit(1)
     }
-    
+
 }
-
-
 
 // strtolの返却クラス
-struct ParseResult{
-    let value:Int
-    let index:Int
+struct ParseResult {
+    let value: Int
+    let index: Int
 }
 
-enum TokenKind{
+enum TokenKind {
     // 記号
     case TK_RESERVED
     // number 0~9
@@ -201,16 +197,16 @@ enum TokenKind{
 }
 
 // LinkedListに使用するトークン
-final class Token{
+final class Token {
     // Token種類
-    var TokenKind:TokenKind = .TK_EOF
+    var TokenKind: TokenKind = .TK_EOF
     // 次のトークンクラスを格納する
-    var next:Token?
+    var next: Token?
     // TK_NUMの場合に値を保存する
-    var val:Int?
+    var val: Int?
     // 記号
-    var symbol:Character?
-    
-    var tokenPos:Int = -1
-    
+    var symbol: Character?
+
+    var tokenPos: Int = -1
+
 }
